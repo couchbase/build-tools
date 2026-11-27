@@ -39,6 +39,7 @@ class DockerTool:
     gitdir: Optional[pathlib.Path]
     contextdir: Optional[pathlib.Path]
     local_install_dir: Optional[pathlib.Path]
+    cuda_gpu: bool
     do_docker_build: bool
     do_docker_push: bool
     do_docker_load: bool
@@ -66,6 +67,7 @@ class DockerTool:
         self.gitdir = None
         self.contextdir = None
         self.local_install_dir = None
+        self.cuda_gpu = False
         self.do_docker_build = False
         self.do_docker_push = False
         self.do_docker_load = False
@@ -161,11 +163,12 @@ class DockerTool:
         plain_version, _ = self.version.split('-')
         if self.product == "couchbase-server":
             prefix = "community-" if self.edition == "community" else ""
+            suffix = "-gpu" if self.cuda_gpu else ""
             self.imagenames.extend([
-                f"ghcr.io/cb-vanilla/server:{prefix}{self.version}",
-                f"ghcr.io/cb-vanilla/server:{prefix}{plain_version}",
-                f"build-docker.couchbase.com/cb-vanilla/server:{prefix}{self.version}",
-                f"build-docker.couchbase.com/cb-vanilla/server:{prefix}{plain_version}",
+                f"ghcr.io/cb-vanilla/server:{prefix}{self.version}{suffix}",
+                f"ghcr.io/cb-vanilla/server:{prefix}{plain_version}{suffix}",
+                f"build-docker.couchbase.com/cb-vanilla/server:{prefix}{self.version}{suffix}",
+                f"build-docker.couchbase.com/cb-vanilla/server:{prefix}{plain_version}{suffix}",
             ])
         elif self.product == "sync-gateway":
             self.imagenames.extend([
@@ -287,6 +290,25 @@ class DockerTool:
             ])
 
 
+    def set_cuda_gpu(self, cuda_gpu: bool) -> None:
+        """
+        Build from the CUDA GPU-enabled Server installer
+        (couchbase-server-cuda-gpu-enterprise_*.deb) instead of the regular
+        one. The installer bundles the CUDA runtime libraries it needs, so
+        the base image is unchanged; the GPU driver is provided by the host
+        via the NVIDIA container toolkit at runtime. Staging image tags get
+        a "-gpu" suffix. Must be called before add_staging_imagenames().
+        """
+
+        self.cuda_gpu = cuda_gpu
+        if not cuda_gpu:
+            return
+        self.add_templateoverrides([
+            "CB_PACKAGE=couchbase-server-cuda-gpu-enterprise_"
+            f"{self.version}-linux_@@ARCH@@.deb"
+        ])
+
+
     def set_local_install_dir(self, local_install_dir: str) -> None:
         """
         Sets up the "docker build" step to pull a local installation directory
@@ -371,6 +393,20 @@ class DockerTool:
             return (
                 f"{self.product} does not support CE builds."
             )
+
+        if self.cuda_gpu:
+            if self.product != "couchbase-server":
+                return "--cuda-gpu is only supported for couchbase-server"
+            if self.edition != "enterprise":
+                return "--cuda-gpu is only supported for enterprise edition"
+            if self._intver() < 80500:
+                return "--cuda-gpu requires couchbase-server 8.5.0 or later"
+            if self.local_install_dir is not None:
+                return "--cuda-gpu may not be combined with --from-local-install"
+            if self.do_update_github:
+                # Would overwrite the regular Server Dockerfile in
+                # couchbase/docker, which is keyed by edition/product/version
+                return "--cuda-gpu may not be combined with --update-github"
 
         return None
 
@@ -824,6 +860,12 @@ if __name__ == "__main__":
         "is of the form X.Y.Z-BBBB referring to a valid build number."
     )
     extraopts.add_argument(
+        "--cuda-gpu", action="store_true",
+        help="Build couchbase-server (enterprise, 8.5.0+) from the CUDA "
+        "GPU-enabled installer; staging image tags get a -gpu suffix. "
+        "Cannot be used with --release-images or --update-github."
+    )
+    extraopts.add_argument(
         "--from-local-install", type=str, metavar="INSTALLDIR",
         help="Copy a local directory to /opt/couchbase in the Docker image, "
         "rather than pulling any installer package. When specified, VERSION "
@@ -891,6 +933,13 @@ if __name__ == "__main__":
         parser.error(
             "--force-update-github only applicable with --update-github"
         )
+    if args.cuda_gpu and args.release_images:
+        # GPU images are staging-only for now; release tags would collide
+        # with the regular docker.io/couchbase/server tags
+        parser.error("--cuda-gpu may not be combined with --release-images")
+    if args.cuda_gpu and args.images is not None:
+        # Same reasoning: nothing stops -i naming a regular Server tag
+        parser.error("--cuda-gpu may not be combined with -i/--image")
 
     # The udf image is a companion sharing the same version/build as its
     # parent product; build it too
@@ -910,6 +959,8 @@ if __name__ == "__main__":
             args.platform, args.github_repo
         )
         tool.set_debug(args.debug)
+        # Before add_staging_imagenames(), which reads it for the tag suffix
+        tool.set_cuda_gpu(args.cuda_gpu)
 
         # Prepare actions
         if args.docker_push:
