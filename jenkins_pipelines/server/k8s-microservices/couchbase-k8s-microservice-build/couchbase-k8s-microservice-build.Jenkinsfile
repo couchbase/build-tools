@@ -148,11 +148,11 @@ pipeline {
                 expression { params.PRODUCT == 'couchbase-cloud-native-gateway' }
             }
             steps {
-                build job: 'release_binaries_to_s3', wait: false, parameters: currentParameters() + [
-                    booleanParam(name: 'PUSH_TO_LIVE', value: false),
-                    string(name: 'COMMUNITY', value: 'none'),
-                    string(name: 'SUFFIX', value: params.BLD_NUM),
-                    string(name: 'APPROVAL_ISSUE', value: '')
+                build job: 's3_capella_release', wait: false, parameters: currentParameters() + [
+                    string(name: 'ENV', value: 'sandbox')
+                ]
+                build job: 's3_capella_release', wait: false, parameters: currentParameters() + [
+                    string(name: 'ENV', value: 'stage')
                 ]
             }
         }
@@ -177,7 +177,11 @@ pipeline {
 
     post {
         success {
-            build job: 'couchbase-k8s-microservice-docker', wait: false, parameters: currentParameters()
+            script {
+                if (params.PRODUCT != 'couchbase-converge-cbcmsync') {
+                    build job: 'couchbase-k8s-microservice-docker', wait: false, parameters: currentParameters()
+                }
+            }
             build job: 'new-build-available', wait: false, parameters: currentParameters()
         }
         failure {
