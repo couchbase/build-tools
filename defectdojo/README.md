@@ -33,3 +33,25 @@ GHSA score, which most advisories have. cve.org is only asked for
 advisories with no scored GHSA alias, since it has the CVE scores but
 doesn't know Go advisory IDs. cve.org is used rather than NVD as it gets
 the CNA's and CISA's scores first, and has no rate limit.
+
+# jenkins-entrypoint.sh
+
+Main script for the `govulncheck-defectdojo-scan` Jenkins job, a
+non-blocking downstream job of each Couchbase Server build. With
+`PRODUCT`, `RELEASE`, `VERSION` and `BLD_NUM` set for the build, it:
+
+1. Finds the build's manifest in build-manifests and syncs it
+2. Configures the build with the server build's CMake options and runs
+   the `go-vulncheck` target, which builds only the Go programs
+3. Runs `import_govulncheck.py`, with the product and product type both
+   set to `PRODUCT`, and the engagement to `VERSION`
+
+Builds from before the `go-vulncheck` target existed are skipped. Findings
+don't fail the job; sync, build and import errors do.
+
+The agent needs the server build toolchain, `repo` (launcher 2.61, see
+CBD-6762) and `uv`, and network access to GitHub, goproxy.build.couchbase.com
+(which serves internal Go modules), vuln.go.dev, osv.dev, cve.org and
+DefectDojo. `DD_URL` and `DD_API_KEY` come from the job's credentials.
+
+Master builds have `VERSION` 0.0.0, so they go into a `0.0.0` engagement.
