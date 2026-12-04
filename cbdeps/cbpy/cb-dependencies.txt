@@ -5,7 +5,7 @@
 # to the creation of the environment, so it is defined in the manifest.
 
 cryptography==48.0.0; sys_platform == "darwin" and platform_machine == "x86_64"
-cryptography>=50.0.0; sys_platform != "darwin" or platform_machine != "x86_64"
+cryptography>=51.0.0; sys_platform != "darwin" or platform_machine != "x86_64"
 msgpack>=1.0.2
 natsort>=7.1.1
 pycryptodome>=3.20.0
