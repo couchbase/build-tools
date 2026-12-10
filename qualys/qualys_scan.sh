@@ -20,11 +20,11 @@ WEB_NAME=${PRODUCT}-${VERSION}-${BLD_NUM}
 QUALYS_CONFIG='/tmp/config.txt'.${SCAN_TYPE}-${WEB_NAME}
 cat > ${QUALYS_CONFIG} << 'EOF'
 [info]
-hostname = qualysapi.qg3.apps.qualys.com
-username = cuchb3ws
+hostname=qualysapi.qg3.apps.qualys.com
 EOF
 
-echo -e "password = ${QUALYS_PASSWORD}" >> ${QUALYS_CONFIG}
+echo -e "password=${QUALYS_PASSWORD}" >> ${QUALYS_CONFIG}
+echo -e "username=${QUALYS_USERNAME}" >> ${QUALYS_CONFIG}
 
 PROFILE_ID="178884"
 case $PRODUCT in
@@ -78,7 +78,7 @@ sed -i.bak \
   "s/\(.*operator=\"GREATER\">\).*\(<\/Criteria>\)/\1${UTC_DATE_DELETE_FROM}\2/" \
   ./qualys/file_delete_scan.xml
 DELETE_OK=true
-if ! DELETE_RESPONSE=$(curl -sS -u "cuchb3ws:${QUALYS_PASSWORD}" \
+if ! DELETE_RESPONSE=$(curl -sS -u "${QUALYS_USERNAME}:${QUALYS_PASSWORD}" \
   -H "content-type: text/xml" \
   -X "POST" \
   --data-binary @- \
