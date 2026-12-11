@@ -21,7 +21,10 @@ severity of each finding is set from the advisory's GHSA alias (via
 osv.dev) or its CVE (via cve.org), raised one level if the vulnerable
 function is present in the binary. Advisories with no score are set to
 Info and tagged 'unscored'. Where each severity came from is recorded in
-the finding's severity justification.
+the finding's severity justification. Each finding is also tagged with
+how close the program gets to the vulnerable code: 'module' (the module
+is in the binary), 'imported' (the package is) or 'called' (the
+function is).
 """
 
 import argparse
@@ -313,8 +316,10 @@ def main():
                 reach = reaches[program].get(go_id, "module")
                 severity, justification = severity_for(go_id, reach)
 
-                # Add or remove the 'unscored' tag, keeping any others
-                tags = set(finding.get("tags") or []) - {UNSCORED_TAG}
+                # Set the 'unscored' and reach tags, keeping any others
+                tags = (set(finding.get("tags") or [])
+                        - {UNSCORED_TAG, *REACH_ORDER})
+                tags.add(reach)
                 if advisory_score(go_id)[0] is None:
                     tags.add(UNSCORED_TAG)
 

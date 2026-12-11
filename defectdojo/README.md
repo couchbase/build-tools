@@ -24,8 +24,11 @@ The script then sets each finding's severity from the advisory's GHSA
 (osv.dev) or CVE (cve.org) score, raised one level if the vulnerable function
 is present in the binary. Advisories with no score are set to Info and
 tagged `unscored`. The source of each severity, with a link, is recorded
-in the finding's severity justification. This runs after every upload, so
-changes are picked up. `--no-severity` skips it.
+in the finding's severity justification. Each finding is also tagged
+`module`, `imported` or `called`: how close the program gets to the
+vulnerable code (the module, the package or the function is in the
+binary), so findings can be filtered by tag. This runs after every
+upload, so changes are picked up. `--no-severity` skips it.
 
 Two sources are needed because the Go vulnerability database has no
 scores. osv.dev gives each Go advisory's GHSA and CVE aliases, and the
