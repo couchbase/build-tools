@@ -832,6 +832,13 @@ if __name__ == "__main__":
         "have a :tag, :VERSION will be used."
     )
     imageopts.add_argument(
+        "--companion-image", type=str, action="append",
+        metavar="IMAGENAME", dest="companion_images",
+        help="Complete image name for the product's companion image (for "
+        "operational-insights, its operational-insights-udf image); may be "
+        "repeated. -i/--image names only the product's own image."
+    )
+    imageopts.add_argument(
         "--staging-images", action="store_true",
         help="All image name:tags for staging images (build-docker, GHCR). "
         "Note: VERSION must be of the form X.Y.Z-BBBB including build number; "
@@ -946,6 +953,8 @@ if __name__ == "__main__":
     products = [args.product]
     if f"{args.product}-udf" in UDF_PRODUCTS:
         products.append(f"{args.product}-udf")
+    if args.companion_images is not None and len(products) == 1:
+        parser.error(f"--companion-image: {args.product} has no companion image")
 
     for product in products:
         # CBD-6824: a companion is an extra image, not an extra copy of the one
@@ -976,9 +985,12 @@ if __name__ == "__main__":
             tool.will_write_context(args.write_context)
 
         # Prepare tags. A companion takes only the names --staging-images and
-        # --release-images derive, which are per product.
+        # --release-images derive, which are per product, and those given to it
+        # by --companion-image.
         if args.images is not None and not companion:
             tool.add_imagenames(args.images)
+        if args.companion_images is not None and companion:
+            tool.add_imagenames(args.companion_images)
         if args.staging_images:
             tool.add_staging_imagenames()
         if args.release_images:
