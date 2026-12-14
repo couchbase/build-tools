@@ -11,8 +11,8 @@ ZLIB_VER=1.2.13-2
 cd ${ROOT_DIR}/AWSSDK
 
 if [ $PLATFORM = "linux" ]; then
-    export CC=/opt/gcc-13.2.0/bin/gcc
-    export CXX=/opt/gcc-13.2.0/bin/g++
+    export CC=${CB_GCC_PATH}/bin/gcc
+    export CXX=${CB_GCC_PATH}/bin/g++
 fi
 
 add_cbdep() {

@@ -12,7 +12,7 @@ SCRIPTPATH=$(pwd -P)
 popd > /dev/null
 
 if [ "${PLATFORM}" = "linux" ]; then
-    export PATH=/opt/gcc-13.2.0/bin:$PATH
+    export PATH=${CB_GCC_PATH}/bin:$PATH
 fi
 
 recreate_deps_dir() {

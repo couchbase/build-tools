@@ -41,9 +41,12 @@ chk_set PROFILE
 # Set the umask to 022 to ensure that the build dirs get correct ACL
 umask 022
 
-# Ensure linker generates build-ids on linux
+# Ensure linker generates build-ids on linux, and select the GCC the
+# Linux package scripts build with (override CB_GCC_PATH to use another
+# GCC installation)
 if [ "${PLATFORM}" == "linux" ]; then
     export LDFLAGS="-Wl,--build-id"
+    export CB_GCC_PATH=${CB_GCC_PATH:-/opt/gcc-13.2.0}
 fi
 
 # One special-case for cross-compiling Windows; it always wants to be

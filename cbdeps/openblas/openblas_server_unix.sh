@@ -6,9 +6,9 @@ ARCH=$8
 
 cd "${ROOT_DIR}/openblas"
 
-# Build with GCC 13 for latest hardware compatibility
-export CMAKE_CXX_COMPILER=/opt/gcc-13.2.0/bin/g++
-export CMAKE_C_COMPILER=/opt/gcc-13.2.0/bin/gcc
+# Build with the Linux GCC (CB_GCC_PATH) for latest hardware compatibility
+export CMAKE_CXX_COMPILER=${CB_GCC_PATH}/bin/g++
+export CMAKE_C_COMPILER=${CB_GCC_PATH}/bin/gcc
 
 # These options are derived from the conda-forge recipe for OpenBlas - I
 # figure they know something about compiling things that will work on a

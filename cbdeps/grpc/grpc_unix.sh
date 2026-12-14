@@ -20,8 +20,8 @@ export PATH=$(pwd)/tools/cmake-3.31.0/bin:${PATH}
 
 # Need C++17
 if [ $PLATFORM = "linux" ]; then
-    export CC=/opt/gcc-13.2.0/bin/gcc
-    export CXX=/opt/gcc-13.2.0/bin/g++
+    export CC=${CB_GCC_PATH}/bin/gcc
+    export CXX=${CB_GCC_PATH}/bin/g++
 fi
 
 # If we're building for Server (or for SDK on MacOS), download the Server

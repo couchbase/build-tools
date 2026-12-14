@@ -106,9 +106,9 @@ case "${OS_TYPE}" in
         # Need OpenBLAS on Linux
         download_openblas
 
-        # Build with GCC 13 for latest hardware compatibility
-        export CXX=/opt/gcc-13.2.0/bin/g++
-        export CC=/opt/gcc-13.2.0/bin/gcc
+        # Build with the Linux GCC (CB_GCC_PATH) for latest hardware compatibility
+        export CXX=${CB_GCC_PATH}/bin/g++
+        export CC=${CB_GCC_PATH}/bin/gcc
         ;;
     *)
         echo "Unsupported OS: ${OS_TYPE}"

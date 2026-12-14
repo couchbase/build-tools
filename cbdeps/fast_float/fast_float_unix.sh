@@ -5,8 +5,8 @@ ROOT_DIR=$2
 
 if [ "$(uname -s)" != "Darwin" ]; then
     # Build with GCC 13 on Linux
-    export CXX=/opt/gcc-13.2.0/bin/g++
-    export CC=/opt/gcc-13.2.0/bin/gcc
+    export CXX=${CB_GCC_PATH}/bin/g++
+    export CC=${CB_GCC_PATH}/bin/gcc
 fi
 
 cd "${ROOT_DIR}"

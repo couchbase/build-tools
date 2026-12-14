@@ -5,7 +5,7 @@
 INSTALL_DIR=$1
 ROOT_DIR=$2
 
-export PATH=/opt/gcc-13.2.0/bin:$PATH
+export PATH=${CB_GCC_PATH}/bin:$PATH
 
 # Ensure depot_tools is present and pathed
 git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git
