@@ -2,7 +2,7 @@
     "versions": {
         "dev": {
             "release": "main",
-            "interval": 1440
+            "interval": 10080
         }
     }
 }
