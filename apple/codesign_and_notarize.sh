@@ -82,6 +82,10 @@ sync_gateway)
     expected+=(couchbase-sync-gateway-community_${VERSION}-${BLD_NUM}_x86_64.zip)
     expected+=(couchbase-sync-gateway-community_${VERSION}-${BLD_NUM}_arm64.zip)
     ;;
+couchbase-converge-cbcmsync)
+    expected+=(cbcmsync-darwin-amd64_${VERSION}-${BLD_NUM}.zip)
+    expected+=(cbcmsync-darwin-arm64_${VERSION}-${BLD_NUM}.zip)
+    ;;
 couchbase-lite-c)
     # This product contains only libraries etc., which cannot be notarized
     do_notarize=false
